@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23064E3B'/%3E%3Cpath d='M9 14v4M13 10v12M17 7v18M21 11v10M25 14v4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 44' fill='%23059669'%3E%3Crect x='0' y='17' width='5' height='10' rx='2.5'/%3E%3Crect x='7' y='11' width='5' height='22' rx='2.5'/%3E%3Crect x='14' y='5' width='5' height='34' rx='2.5'/%3E%3Crect x='21' y='13' width='5' height='18' rx='2.5'/%3E%3Crect x='28' y='2' width='5' height='40' rx='2.5'/%3E%3Crect x='35' y='9' width='5' height='26' rx='2.5'/%3E%3Crect x='42' y='16' width='5' height='12' rx='2.5'/%3E%3C/svg%3E">
   <title>Dialect Bridge</title>
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');</script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -104,8 +105,10 @@
       }
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;900&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&amp;family=Noto+Naskh+Arabic&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
@@ -137,7 +140,58 @@
     }
     .audio-playing .wave-bar:nth-child(2n) { animation-delay: 140ms; }
     .audio-playing .wave-bar:nth-child(3n) { animation-delay: 280ms; }
+    /* Urdu uses Jameel Noori Nastaleeq. It has no letters such as Pashto ښ or Sindhi ڳ, so
+       text that contains them (.nastaliq-full) uses Noto Nastaliq, which keeps words joined. */
+    @font-face { font-family: 'Jameel Noori Nastaleeq'; font-display: swap; unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+      src: local('Jameel Noori Nastaleeq'), url(https://cdn.jsdelivr.net/npm/jameel-noori@1.1.2/fonts/jameel-noori-nastaleeq4.woff2) format('woff2'); }
+    .nastaliq { font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important; font-size: 1.75rem !important; line-height: 1.9 !important; }
+    .nastaliq-full { font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif !important; font-size: 1.4rem !important; line-height: 2.3 !important; }
+    #stage-urdu-text.nastaliq { font-size: 1.4rem !important; }
+
+    /* The orb glows with your voice */
+    #stage-orb-btn { box-shadow: 0 0 0 calc(var(--level, 0) * 44px) rgb(16 185 129 / 0.3); }
+    /* A bright arc circles the orb while the model works */
+    .stage-arc { display: none; position: absolute; inset: 14px; border-radius: 50%;
+      background: conic-gradient(transparent 25%, #34D399); animation: arcSpin 1100ms linear infinite;
+      -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+      mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+    .stage-thinking .stage-arc { display: block; }
+    .stage-thinking #stage-orb-btn { opacity: 1; cursor: progress; }
+    .stage-thinking #stage-orb-icon { animation: audioWave 900ms ease-in-out infinite; }
+    .words-live { background: linear-gradient(90deg, #047857 30%, #6EE7B7 50%, #047857 70%) 0 / 250% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: shimmer 1800ms linear infinite; }
+    .dark .words-live { background-image: linear-gradient(90deg, #10B981 30%, #ECFDF5 50%, #10B981 70%); }
+    @keyframes arcSpin { to { transform: rotate(1turn); } }
+    @keyframes shimmer { from { background-position: 125% 0; } to { background-position: -42% 0; } }
+
+    /* Opening animation (intro.js) */
+    #intro { display: none; }
+    .intro #intro { display: block; position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer; animation: introSafety 1ms 9s forwards; }
+    .intro #app { opacity: 0; }
+    .intro-fly #app { opacity: 1; transition: opacity 400ms 250ms; }
+    .intro #stage-title, .intro #stage-logo { visibility: hidden; }
+    .intro-back, .intro-back canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .intro-back { background: radial-gradient(circle at center, #064E3B, #021A13 55%, #000 100%); }
+    .intro-words { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0;
+      font: 900 clamp(2.2rem, 10vw, 11rem)/1.2 'Red Hat Display', sans-serif; letter-spacing: -0.02em; color: #fff; }
+    .intro-word, .intro-logo { transform-origin: 0 0; }
+    .intro-logo { height: 0.95em; width: auto; margin-right: 0.22em; color: #34D399; overflow: visible; }
+    .intro-logo rect { transform-box: fill-box; transform-origin: center; }
+    .intro-formed .intro-logo rect { animation: introBar 420ms ease-in-out infinite alternate; }
+    .intro-formed .intro-logo rect:nth-child(2n) { animation-delay: -210ms; }
+    .intro-formed .intro-logo rect:nth-child(3n) { animation-delay: -330ms; }
+    .intro-fly .intro-logo rect { animation: none; }
+    @keyframes introBar { from { transform: scaleY(0.45); } to { transform: scaleY(1.2); } }
+    .intro-formed .intro-words { opacity: 1; animation: introSlam 600ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+    .intro-fly .intro-words { text-shadow: none; }
+    @keyframes introSlam {
+      0% { transform: scale(1.35); filter: blur(14px) brightness(3); text-shadow: -22px 0 #34D399, 22px 0 #A7F3D0; }
+      45% { text-shadow: 10px 0 #34D399, -10px 0 #A7F3D0; }
+      100% { transform: none; filter: none; text-shadow: 0 0 #34D39900, 0 0 #A7F3D000; }
+    }
+    @keyframes introSafety { to { visibility: hidden; } }
     @media (prefers-reduced-motion: reduce) {
+      .stage-arc, .words-live, .stage-thinking #stage-orb-icon,
       .stage-listening .stage-ring-outer,
       .stage-listening .stage-ring-inner,
       .audio-playing .wave-bar {
@@ -148,19 +202,27 @@
 </head>
 <body class="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body transition-colors duration-state-change ease-state-change">
 
-  <div class="min-h-screen max-w-6xl mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+  <div id="intro" aria-hidden="true">
+    <div class="intro-back"><canvas></canvas></div>
+    <div class="intro-words"><svg class="intro-logo" viewBox="0 0 46 44" fill="currentColor" aria-hidden="true"><rect x="0" y="17" width="4" height="10" rx="2"/><rect x="7" y="11" width="4" height="22" rx="2"/><rect x="14" y="5" width="4" height="34" rx="2"/><rect x="21" y="13" width="4" height="18" rx="2"/><rect x="28" y="2" width="4" height="40" rx="2"/><rect x="35" y="9" width="4" height="26" rx="2"/><rect x="42" y="16" width="4" height="12" rx="2"/></svg><span class="intro-word">Dialect</span><span class="intro-word">Bridge</span></div>
+  </div>
+
+  <div id="app" class="min-h-screen w-full max-w-[2200px] mx-auto px-4 sm:px-6 xl:px-10 py-gutter-md flex flex-col gap-gutter-md">
 
     <!-- Top Application Header -->
-    <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
-      <div class="flex items-center gap-gutter-md">
-        <div class="shrink-0 w-10 h-10 rounded-full bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary flex items-center justify-center">
-          <span class="shrink-0 material-symbols-outlined text-[22px]" aria-hidden="true">graphic_eq</span>
-        </div>
-        <h1 class="font-headline text-headline-md text-light-tertiary dark:text-dark-primary">Dialect Bridge</h1>
+    <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-sm sm:gap-gutter-md">
+        <svg id="stage-logo" class="shrink-0 h-8 sm:h-11 w-auto text-emerald-600 dark:text-emerald-400" viewBox="0 0 46 44" fill="currentColor" aria-hidden="true"><rect x="0" y="17" width="4" height="10" rx="2"/><rect x="7" y="11" width="4" height="22" rx="2"/><rect x="14" y="5" width="4" height="34" rx="2"/><rect x="21" y="13" width="4" height="18" rx="2"/><rect x="28" y="2" width="4" height="40" rx="2"/><rect x="35" y="9" width="4" height="26" rx="2"/><rect x="42" y="16" width="4" height="12" rx="2"/></svg>
+        <h1 id="stage-title" class="font-headline text-xl sm:text-4xl !font-black tracking-[-0.02em] whitespace-nowrap text-light-tertiary dark:text-dark-primary"><span class="inline-block">Dialect</span> <span class="inline-block">Bridge</span></h1>
       </div>
 
-      <div class="flex items-center gap-gutter-sm">
-        <button id="stage-open-about-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+      <div class="flex items-center gap-1.5 sm:gap-gutter-sm">
+        <button id="stage-model-btn" type="button" title="Open model settings" class="group inline-flex items-center gap-2 px-1 sm:px-3 h-10 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 group-data-[state=on]:bg-emerald-500 group-data-[state=off]:bg-red-500" aria-hidden="true"></span>
+          <span id="stage-backend-badge" class="font-label text-label-lg sr-only lg:not-sr-only">Model not connected</span>
+        </button>
+
+        <button id="stage-open-about-btn" type="button" class="inline-flex items-center justify-center shrink-0 gap-2 h-10 px-2.5 sm:px-4 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
           <span class="shrink-0 material-symbols-outlined text-[18px] text-light-tertiary dark:text-dark-primary" aria-hidden="true">info</span>
           <span class="font-label text-label-lg sr-only sm:not-sr-only">About</span>
         </button>
@@ -169,7 +231,7 @@
           <span id="stage-theme-icon" class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
         </button>
 
-        <button id="stage-open-settings-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+        <button id="stage-open-settings-btn" type="button" class="inline-flex items-center justify-center shrink-0 gap-2 h-10 px-2.5 sm:px-4 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
           <span class="shrink-0 material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">tune</span>
           <span class="font-label text-label-lg sr-only sm:not-sr-only">Settings</span>
         </button>
@@ -177,9 +239,9 @@
     </header>
 
     <!-- Top/Center Voice Command Stage -->
-    <main class="flex flex-col gap-gutter-lg flex-1">
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md flex-1">
 
-      <section class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col items-center gap-gutter-lg">
+      <section data-rise class="lg:col-span-5 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col items-center justify-between gap-gutter-md">
         <!-- Top Status Strip -->
         <div class="w-full flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="flex items-center gap-2">
@@ -190,8 +252,9 @@
         </div>
 
         <!-- Hero GPT-Style Voice Listening Circle (Dark Green Highlighter) -->
-        <div id="stage-orb-wrap" class="relative flex items-center justify-center w-48 h-48 my-gutter-sm">
+        <div id="stage-orb-wrap" class="relative flex items-center justify-center w-48 h-48">
           <div class="stage-ring-outer absolute w-48 h-48 rounded-full bg-light-tertiary/15 dark:bg-dark-tertiary/25 pointer-events-none"></div>
+          <div class="stage-arc" aria-hidden="true"></div>
           <div class="stage-ring-inner absolute w-40 h-40 rounded-full bg-light-tertiary/25 dark:bg-dark-tertiary/35 pointer-events-none"></div>
 
           <button id="stage-orb-btn" type="button" aria-pressed="false" aria-label="Tap to speak" class="relative z-10 w-32 h-32 rounded-full bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary flex flex-col items-center justify-center gap-1 hover:opacity-95 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-light-tertiary/40 dark:focus-visible:ring-dark-tertiary/40">
@@ -201,16 +264,18 @@
         </div>
 
         <div class="flex flex-col items-center gap-1">
-          <p id="stage-status" role="status" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center text-pretty">Tap the green circle to speak, then choose Translate Now.</p>
-          <label class="font-label text-label-md text-light-tertiary dark:text-dark-primary underline underline-offset-4 cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 rounded-sm">
-            or upload an audio file
+          <p id="stage-words" aria-hidden="true" class="font-headline text-2xl font-bold text-light-tertiary dark:text-dark-primary text-center">Speak in your language</p>
+          <p id="stage-status" role="status" class="min-h-[2.75rem] font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center text-pretty">Tap the green circle to speak, then choose Translate Now.</p>
+          <label class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-DEFAULT border-2 border-emerald-700 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-label text-label-lg !font-semibold cursor-pointer has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed focus-within:ring-4 focus-within:ring-emerald-500/40 transition-colors">
+            <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">upload</span>
+            Upload Audio
             <input id="stage-file" type="file" accept="audio/*" class="sr-only">
           </label>
         </div>
 
         <!-- Inline Language + Translate Command Bar -->
-        <div class="w-full max-w-4xl rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
-          <label class="md:col-span-4 flex flex-col gap-1">
+        <div class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md grid grid-cols-2 gap-gutter-md items-end">
+          <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">You are speaking</span>
             <select id="stage-source" class="w-full rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
               <option value="Urdu" selected>Urdu</option>
@@ -220,7 +285,7 @@
             </select>
           </label>
 
-          <label class="md:col-span-4 flex flex-col gap-1">
+          <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Translate to</span>
             <select id="stage-target" class="w-full rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
               <option value="Pashto" selected>Pashto</option>
@@ -231,50 +296,55 @@
             </select>
           </label>
 
-          <div class="md:col-span-4">
-            <button id="stage-translate-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-on-surface text-light-surface dark:bg-dark-on-surface dark:text-dark-surface hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-state-change ease-state-change">
+          <div class="col-span-2">
+            <button id="stage-translate-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-DEFAULT bg-emerald-700 text-white hover:bg-emerald-800 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-state-change ease-state-change">
               <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
-              <span id="stage-translate-label" class="font-label text-label-lg">Translate Now</span>
+              <span id="stage-translate-label" class="font-label text-title-md">Translate Now</span>
             </button>
           </div>
         </div>
       </section>
 
       <!-- Below Section: Dual English & Translation Output -->
-      <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-gutter-md items-stretch flex-1">
         <!-- English Pivot -->
-        <article class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <article data-rise class="h-full min-h-[14rem] rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
           <header class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">English</span>
-            <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Spoken pivot</span>
+            <span class="px-3 py-1 rounded-sm bg-emerald-400 text-emerald-950 font-label text-base font-bold">English</span>
+            <button id="stage-copy-english" type="button" aria-label="Copy the English text" hidden class="inline-flex items-center gap-1 px-2 py-1 rounded-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg text-light-tertiary dark:text-dark-primary">
+              <span class="shrink-0 material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span><span>Copy</span>
+            </button>
           </header>
           <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex-1">
-            <p id="stage-english-output" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">Your speech in English will appear here.</p>
+            <p id="stage-english-output" class="font-body text-xl text-light-on-surface dark:text-dark-on-surface text-pretty">Your speech in English will appear here.</p>
           </div>
         </article>
 
         <!-- Target Dialect Translation -->
-        <article class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+        <article data-rise class="h-full min-h-[14rem] rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
           <header class="flex items-center justify-between gap-2">
-            <span id="stage-target-badge" class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container font-label text-label-md">Translation · Pashto</span>
-            <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Target language</span>
+            <span id="stage-target-badge" class="px-3 py-1 rounded-sm bg-emerald-400 text-emerald-950 font-label text-base font-bold">Translation · Pashto</span>
+            <button id="stage-copy-target" type="button" aria-label="Copy the translation" hidden class="inline-flex items-center gap-1 px-2 py-1 rounded-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg text-light-tertiary dark:text-dark-primary">
+              <span class="shrink-0 material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span><span>Copy</span>
+            </button>
           </header>
           <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex-1">
-            <p id="stage-target-output" dir="ltr" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface leading-relaxed text-pretty">The translation will appear here.</p>
+            <p id="stage-target-output" dir="ltr" class="font-body text-xl text-light-on-surface dark:text-dark-on-surface leading-relaxed text-pretty">The translation will appear here.</p>
           </div>
+          <p id="stage-engine" hidden class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
         </article>
       </section>
 
-      <!-- Urdu Audio Generator Bar (English -> Urdu Voice via Gemini or ChatGPT API) -->
-      <section class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Urdu Audio Generator Bar -->
+      <section data-rise class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-md">
             <div class="shrink-0 w-10 h-10 rounded-full bg-light-tertiary-container text-light-on-tertiary-container dark:bg-dark-tertiary-container dark:text-dark-on-tertiary-container flex items-center justify-center">
               <span class="shrink-0 material-symbols-outlined text-[22px]" aria-hidden="true">record_voice_over</span>
             </div>
             <div>
-              <p class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Urdu Voice Translation (From English)</p>
-              <p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Gemini turns the English text into Urdu, then a Pakistani Urdu voice reads it aloud</p>
+              <p class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Listen in Urdu</p>
             </div>
           </div>
 
@@ -322,19 +392,7 @@
         </div>
       </section>
 
-      <!-- Bottom NLLB Offline Model Bar -->
-      <section class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-        <div class="flex items-center gap-gutter-md">
-          <span class="shrink-0 material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary" aria-hidden="true">translate</span>
-          <div>
-            <p class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface"><span id="stage-engine">Speech to English by our fine-tuned model</span></p>
-            <p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">SeamlessM4T v2, fine-tuned on Urdu, Punjabi, Pashto and Sindhi speech</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-gutter-sm">
-          <span id="stage-backend-badge" class="font-mono text-mono-md px-3 py-1 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">Model not connected</span>
-        </div>
-      </section>
+      </div>
     </main>
   </div>
 
@@ -393,12 +451,10 @@
 
   <!-- About Modal -->
   <div id="stage-about-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-dark-surface-container-lowest/70 flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="stage-about-title">
-    <div class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+    <div class="w-full max-w-5xl max-h-full overflow-y-auto rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
       <header class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
         <div class="flex items-center gap-gutter-sm">
-          <div class="shrink-0 w-9 h-9 rounded-full bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary flex items-center justify-center">
-            <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">graphic_eq</span>
-          </div>
+          <svg class="shrink-0 h-9 w-auto text-emerald-600 dark:text-emerald-400" viewBox="0 0 46 44" fill="currentColor" aria-hidden="true"><rect x="0" y="17" width="4" height="10" rx="2"/><rect x="7" y="11" width="4" height="22" rx="2"/><rect x="14" y="5" width="4" height="34" rx="2"/><rect x="21" y="13" width="4" height="18" rx="2"/><rect x="28" y="2" width="4" height="40" rx="2"/><rect x="35" y="9" width="4" height="26" rx="2"/><rect x="42" y="16" width="4" height="12" rx="2"/></svg>
           <h2 id="stage-about-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">About Dialect Bridge</h2>
         </div>
         <button id="stage-close-about" type="button" aria-label="Close about" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">
@@ -410,14 +466,48 @@
         <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
           Speak in Urdu, Punjabi, Pashto or Sindhi. Dialect Bridge turns your speech into English, then into the language you choose.
         </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
         <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
           <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Speech and Translation</p>
-          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Speech becomes English with SeamlessM4T v2, which we fine-tuned. Google Translate then translates the English, with NLLB-200 as a backup.</p>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Speech becomes English with SeamlessM4T v2, fine-tuned on Urdu, Punjabi, Pashto and Sindhi. Google Translate then translates the English, with NLLB-200 as a backup.</p>
         </div>
         <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
           <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Urdu Voice</p>
           <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Gemini translates the English text into Urdu, and a text-to-speech voice reads it aloud.</p>
         </div>
+        </div>
+        <section>
+          <h3 class="font-headline text-headline-md !font-bold mb-gutter-sm">Our Team</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant border-t-4 !border-t-emerald-500 bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-emerald-700 text-white flex items-center justify-center"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">database</span></span>
+              <h4 class="font-headline text-title-md !font-bold">Usman Bukhari</h4>
+              <ul class="flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Dataset</li>
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Data cleaning</li>
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Pair generation</li>
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Frontend</li>
+              </ul>
+            </article>
+            <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant border-t-4 !border-t-emerald-500 bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-emerald-700 text-white flex items-center justify-center"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">neurology</span></span>
+              <h4 class="font-headline text-title-md !font-bold">Nouman Majeed</h4>
+              <ul class="flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Model training</li>
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Dialect recognition</li>
+              </ul>
+            </article>
+            <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant border-t-4 !border-t-emerald-500 bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="w-11 h-11 rounded-full bg-emerald-700 text-white flex items-center justify-center"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">api</span></span>
+              <h4 class="font-headline text-title-md !font-bold">Azhan Ali</h4>
+              <ul class="flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>API handling</li>
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Documentation</li>
+                <li class="flex items-center gap-2"><span class="shrink-0 material-symbols-outlined text-[18px] text-emerald-600 dark:text-dark-primary" aria-hidden="true">check_circle</span>Project support</li>
+              </ul>
+            </article>
+          </div>
+        </section>
       </div>
 
       <footer class="flex items-center justify-end pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
@@ -429,6 +519,6 @@
   </div>
 
   <script type="module" src="app.js"></script>
-
+  <script type="module" src="intro.js"></script>
 
 </body></html>
