@@ -139,3 +139,85 @@ async function toWav(blob) {
   pcm.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
   return { wav: new Blob([v], { type: 'audio/wav' }), seconds };
 }
+
+let clip = null, recorder = null, starting = false, busy = false, english = '', urdu = '', urduFromModel = '';
+
+function setBusy(on) {
+  busy = on;
+  for (const id of ['orb-btn', 'translate-btn', 'urdu-audio-btn', 'file', 'source', 'target']) $(id).disabled = on;
+}
+
+function showText(id, text, dir) {
+  $(id).textContent = text;
+  $(id).dir = dir;
+}
+function clearResults() {
+  english = urdu = urduFromModel = '';
+  showText('english-output', 'Your speech in English will appear here.', 'ltr');
+  showText('target-output', 'The translation will appear here.', 'ltr');
+  resetAudio();
+}
+
+async function useAudio(blob, word) {
+  clearResults();
+  clip = null;
+  try {
+    const { wav, seconds } = await toWav(blob);
+    if (seconds < 0.5) { say('That was too short. Please try again.'); return; }
+    clip = wav;
+    $('timer').textContent = `${clock(seconds)} / ${clock(MAX_SECONDS)}`;
+    say(`${word} ${clock(seconds)}. Choose Translate Now.`);
+  } catch { say('This audio could not be read. Try a WAV or MP3 file.'); }
+}
+
+async function startRecording() {
+  if (starting) return;
+  starting = true;
+  let stream;
+  try {
+    const id = store.get('mic');
+    stream = await navigator.mediaDevices.getUserMedia({ audio: id ? { deviceId: { ideal: id } } : true });
+  } catch (e) {
+    say(e.name === 'NotAllowedError' ? 'Microphone is blocked. Allow it in your browser, then try again.' : 'No microphone found. Connect one or upload an audio file.');
+    return;
+  } finally { starting = false; }
+  showMic();
+  player.pause();
+  const chunks = [], began = Date.now();
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  const tick = setInterval(() => {
+    const s = (Date.now() - began) / 1000;
+    $('timer').textContent = `${clock(Math.min(Math.floor(s), MAX_SECONDS))} / ${clock(MAX_SECONDS)}`;
+    if (s >= MAX_SECONDS) stopRecording();
+  }, 200);
+  recorder.onstop = async () => {
+    clearInterval(tick);
+    stream.getTracks().forEach((t) => t.stop());
+    recorder = null;
+    showOrb(false);
+    setBusy(true);
+    await useAudio(new Blob(chunks, { type: chunks[0]?.type }), 'Recorded');
+    setBusy(false);
+  };
+  recorder.start();
+  showOrb(true);
+  say(`Recording in ${$('source').value}. Tap again to stop.`);
+}
+function stopRecording() { if (recorder?.state === 'recording') recorder.stop(); }
+function showOrb(on) {
+  $('orb-wrap').classList.toggle('stage-listening', on);
+  $('orb-btn').setAttribute('aria-pressed', String(on));
+  $('orb-icon').textContent = on ? 'graphic_eq' : 'mic';
+  $('orb-label').textContent = on ? 'Listening...' : 'Tap to Speak';
+  for (const id of ['translate-btn', 'urdu-audio-btn', 'file']) $(id).disabled = on;
+}
+$('orb-btn').onclick = () => (recorder ? stopRecording() : startRecording());
+$('file').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  setBusy(true);
+  await useAudio(file, 'Loaded');
+  setBusy(false);
+};
