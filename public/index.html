@@ -146,4 +146,34 @@
     }
   </style>
 </head>
-<body></body></html>
+<body class="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body transition-colors duration-state-change ease-state-change">
+
+  <div class="min-h-screen max-w-6xl mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Top Application Header -->
+    <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-md">
+        <div class="shrink-0 w-10 h-10 rounded-full bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary flex items-center justify-center">
+          <span class="shrink-0 material-symbols-outlined text-[22px]" aria-hidden="true">graphic_eq</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-light-tertiary dark:text-dark-primary">Dialect Bridge</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="stage-open-about-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="shrink-0 material-symbols-outlined text-[18px] text-light-tertiary dark:text-dark-primary" aria-hidden="true">info</span>
+          <span class="font-label text-label-lg sr-only sm:not-sr-only">About</span>
+        </button>
+
+        <button id="stage-theme-btn" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-light-surface-container-low text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span id="stage-theme-icon" class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <button id="stage-open-settings-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-DEFAULT bg-light-surface-container-lowest text-light-on-surface dark:bg-dark-surface-container-low dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="shrink-0 material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">tune</span>
+          <span class="font-label text-label-lg sr-only sm:not-sr-only">Settings</span>
+        </button>
+      </div>
+    </header>
+  </div>
+</body></html>
