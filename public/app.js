@@ -106,3 +106,36 @@ async function askModel(wav, spoken, target) {
   if (!done) throw new Error('model');
   return JSON.parse(done[1]);
 }
+
+/* ---------- Microphone ---------- */
+async function listMics() {
+  const select = $('mic-select'), saved = store.get('mic');
+  const mics = ((await navigator.mediaDevices?.enumerateDevices().catch(() => [])) || [])
+    .filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label);
+  select.replaceChildren(new Option('System default microphone', ''), ...mics.map((m) => new Option(m.label, m.deviceId)));
+  select.value = mics.some((m) => m.deviceId === saved) ? saved : '';
+}
+async function showMic() {
+  await listMics();
+  $('mic-name').textContent = $('mic-select').selectedOptions[0].text;
+}
+
+// The model reads 16 kHz mono WAV, so every recording or file is converted to that first
+async function toWav(blob) {
+  const ctx = new AudioContext();
+  let audio;
+  try { audio = await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { ctx.close(); }
+  const seconds = Math.min(audio.duration, MAX_SECONDS);
+  const off = new OfflineAudioContext(1, Math.max(1, Math.floor(seconds * 16000)), 16000);
+  const src = off.createBufferSource();
+  src.buffer = audio; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const v = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); text(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  text(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  pcm.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return { wav: new Blob([v], { type: 'audio/wav' }), seconds };
+}
