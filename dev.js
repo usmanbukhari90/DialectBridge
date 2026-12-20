@@ -3,7 +3,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import handler from './api/urdu-audio.js';
 
-const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/intro.js': ['intro.js', 'text/javascript'] };
+const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/intro.js': ['intro.js', 'text/javascript'], '/gate-developers.png': ['gate-developers.png', 'image/png'] };
 const port = process.env.PORT || 3000;
 
 http.createServer(async (req, res) => {
