@@ -264,6 +264,63 @@
           </div>
         </article>
       </section>
+
+      <!-- Urdu Audio Generator Bar (English -> Urdu Voice via Gemini or ChatGPT API) -->
+      <section class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="shrink-0 w-10 h-10 rounded-full bg-light-tertiary-container text-light-on-tertiary-container dark:bg-dark-tertiary-container dark:text-dark-on-tertiary-container flex items-center justify-center">
+              <span class="shrink-0 material-symbols-outlined text-[22px]" aria-hidden="true">record_voice_over</span>
+            </div>
+            <div>
+              <p class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Urdu Voice Translation (From English)</p>
+              <p class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Gemini turns the English text into Urdu, then a Pakistani Urdu voice reads it aloud</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <label class="flex items-center gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Voice</span>
+              <select id="stage-voice" class="pr-9 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option value="uzma" selected>Uzma (female)</option>
+                <option value="asad">Asad (male)</option>
+              </select>
+            </label>
+
+            <button id="stage-urdu-audio-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-state-change ease-state-change">
+              <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+              <span id="stage-urdu-audio-label" class="font-label text-label-lg">Generate Urdu Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Generated Urdu Audio Playback Strip -->
+        <div id="stage-audio-player" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <button id="stage-play-urdu-btn" type="button" disabled aria-label="Play Urdu audio" class="shrink-0 w-9 h-9 rounded-full disabled:opacity-40 disabled:cursor-not-allowed bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+              <span id="stage-play-urdu-icon" class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+            </button>
+
+            <div id="stage-audio-bars" class="flex items-center gap-1 h-6" aria-hidden="true">
+              <span class="wave-bar w-1 h-3 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-4 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-6 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-3 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-4 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-1 h-6 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+            </div>
+
+            <span id="stage-audio-status" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Translate something first</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <p id="stage-urdu-text" dir="rtl" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface leading-relaxed"></p>
+            <span id="stage-audio-time" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">00:00</span>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 </body></html>
