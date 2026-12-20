@@ -7,6 +7,27 @@ const MAX_SECONDS = 30;
 const clock = (s) => '00:' + String(Math.min(59, Math.round(s))).padStart(2, '0');
 const say = (text) => { $('status').textContent = text; };
 
+// Big words under the circle, changing while the app listens or works
+const IDLE = 'Speak in your language';
+const LISTENING = ['Listening', 'Recording', 'Still listening'];
+const THINKING = ['Hooping', 'Tuning in', 'Untangling accents', 'Bridging dialects', 'Whisking words', 'Brewing meaning', 'Weaving sentences', 'Polishing grammar', 'Almost there'];
+let wordTimer;
+function showWords(list) {
+  clearInterval(wordTimer);
+  const el = $('words');
+  el.classList.toggle('words-live', !!list);
+  if (!list) { el.textContent = IDLE; return; }
+  let i = 0;
+  el.textContent = list[0] + '…';
+  wordTimer = setInterval(() => { el.textContent = list[++i % list.length] + '…'; }, 2200);
+}
+function think(on) {
+  $('orb-wrap').classList.toggle('stage-thinking', on);
+  $('orb-icon').textContent = on ? 'graphic_eq' : 'mic';
+  $('orb-label').textContent = on ? 'Processing' : 'Tap to Speak';
+  showWords(on ? THINKING : null);
+}
+
 /* ---------- Theme and dialogs ---------- */
 function setDark(dark) {
   document.documentElement.classList.toggle('dark', dark);
@@ -34,7 +55,7 @@ function openSettings() {
   openModal(settings, 'backend-url');
   listMics();
 }
-$('open-settings-btn').onclick = openSettings;
+$('open-settings-btn').onclick = $('model-btn').onclick = openSettings;
 $('open-about-btn').onclick = () => openModal(about, 'done-about');
 for (const id of ['close-settings', 'close-about', 'done-about']) $(id).onclick = closeModals;
 for (const m of [settings, about]) m.addEventListener('mousedown', (e) => { if (e.target === m) closeModals(); });
@@ -57,16 +78,22 @@ async function checkBackend(url) {
   } catch { return false; }
 }
 
+function showBadge(text, state) {
+  $('backend-badge').textContent = text;
+  $('model-btn').dataset.state = state;
+}
+
 async function showConnection(url = backend) {
-  const badge = $('backend-badge'), note = $('backend-status');
+  const note = $('backend-status');
   if (!url) {
-    badge.textContent = 'Model not connected';
+    showBadge('Model not connected', '');
     note.textContent = 'Paste the new link each time you restart Colab.';
     return false;
   }
-  badge.textContent = note.textContent = 'Checking model...';
+  note.textContent = 'Checking model...';
+  showBadge('Checking model...', '');
   const ok = await checkBackend(url);
-  badge.textContent = ok ? 'Model connected' : 'Model not reachable';
+  showBadge(ok ? 'Model connected' : 'Model not reachable', ok ? 'on' : 'off');
   note.textContent = ok ? 'Connected. The model is ready.' : 'Could not reach the model. Check that Colab is running and the link is the newest one.';
   return ok;
 }
@@ -150,12 +177,24 @@ function setBusy(on) {
 function showText(id, text, dir) {
   $(id).textContent = text;
   $(id).dir = dir;
+  // Letters of Pashto and Sindhi that Jameel Noori Nastaleeq does not have
+  const extra = /[ټځڅډړږښګڼۍېۓٻڀٿٽٺڄڃڇڌڏڊڍڙڦڪڳڱڻ۾۽]/.test(text);
+  $(id).classList.toggle('nastaliq', dir === 'rtl' && !extra);
+  $(id).classList.toggle('nastaliq-full', dir === 'rtl' && extra);
 }
 function clearResults() {
   english = urdu = urduFromModel = '';
   showText('english-output', 'Your speech in English will appear here.', 'ltr');
   showText('target-output', 'The translation will appear here.', 'ltr');
+  for (const id of ['engine', 'copy-english', 'copy-target']) $(id).hidden = true;
   resetAudio();
+}
+for (const id of ['english', 'target']) {
+  const button = $('copy-' + id), label = button.lastElementChild;
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText($(id + '-output').textContent); label.textContent = 'Copied'; } catch { label.textContent = 'Copy failed'; }
+    setTimeout(() => { label.textContent = 'Copy'; }, 1500);
+  };
 }
 
 async function useAudio(blob, word) {
@@ -191,7 +230,9 @@ async function startRecording() {
     $('timer').textContent = `${clock(Math.min(Math.floor(s), MAX_SECONDS))} / ${clock(MAX_SECONDS)}`;
     if (s >= MAX_SECONDS) stopRecording();
   }, 200);
+  const stopFollowing = followVoice(stream);
   recorder.onstop = async () => {
+    stopFollowing();
     clearInterval(tick);
     stream.getTracks().forEach((t) => t.stop());
     recorder = null;
@@ -204,12 +245,27 @@ async function startRecording() {
   showOrb(true);
   say(`Recording in ${$('source').value}. Tap again to stop.`);
 }
+// Makes the circle glow with the loudness of the voice. Returns a function that stops it.
+function followVoice(stream) {
+  const ctx = new AudioContext(), analyser = ctx.createAnalyser(), wave = new Uint8Array(analyser.fftSize);
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  let frame;
+  (function loop() {
+    analyser.getByteTimeDomainData(wave);
+    const loud = Math.max(...wave.map((v) => Math.abs(v - 128))) / 128;
+    $('orb-wrap').style.setProperty('--level', Math.min(1, loud * 1.6).toFixed(2));
+    frame = requestAnimationFrame(loop);
+  })();
+  return () => { cancelAnimationFrame(frame); ctx.close(); $('orb-wrap').style.removeProperty('--level'); };
+}
 function stopRecording() { if (recorder?.state === 'recording') recorder.stop(); }
 function showOrb(on) {
   $('orb-wrap').classList.toggle('stage-listening', on);
   $('orb-btn').setAttribute('aria-pressed', String(on));
   $('orb-icon').textContent = on ? 'graphic_eq' : 'mic';
-  $('orb-label').textContent = on ? 'Listening...' : 'Tap to Speak';
+  $('orb-label').textContent = on ? 'Tap to Stop' : 'Tap to Speak';
+  $('orb-btn').setAttribute('aria-label', on ? 'Stop recording' : 'Tap to speak');
+  showWords(on ? LISTENING : null);
   for (const id of ['translate-btn', 'urdu-audio-btn', 'file']) $(id).disabled = on;
 }
 $('orb-btn').onclick = () => (recorder ? stopRecording() : startRecording());
@@ -230,6 +286,9 @@ async function translate() {
   const target = $('target').value;
   setBusy(true);
   $('translate-label').textContent = 'Translating...';
+  think(true);
+  // The Urdu font is large, so start loading it while the model works
+  if (target === 'Urdu') document.fonts.load('28px "Jameel Noori Nastaleeq"', 'ا').catch(() => {});
   say('Translating. The first one can take longer.');
   clearResults();
   try {
@@ -241,7 +300,8 @@ async function translate() {
     showText('english-output', en, 'ltr');
     showText('target-output', target === 'English' ? en : out, target === 'English' || target === 'Punjabi' ? 'ltr' : 'rtl');
     $('engine').textContent = target === 'English' ? 'Speech to English by our fine-tuned model' : `Translated by ${engine}`;
-    $('backend-badge').textContent = 'Model connected';
+    for (const id of ['engine', 'copy-english', 'copy-target']) $(id).hidden = false;
+    showBadge('Model connected', 'on');
     $('audio-status').textContent = 'Ready to generate Urdu audio';
     say('Done. You can now generate the Urdu audio.');
     return true;
@@ -251,6 +311,7 @@ async function translate() {
     return false;
   } finally {
     $('translate-label').textContent = 'Translate Now';
+    think(false);
     setBusy(false);
   }
 }
@@ -293,6 +354,7 @@ $('urdu-audio-btn').onclick = async () => {
   setBusy(true);
   const en = english, label = $('urdu-audio-label');
   label.textContent = 'Generating...';
+  think(true);
   player.pause();
   $('audio-status').textContent = 'Generating Urdu audio...';
   try {
@@ -309,7 +371,7 @@ $('urdu-audio-btn').onclick = async () => {
     }
     if (data.error) throw new Error(data.error);
     urdu = data.urdu;
-    $('urdu-text').textContent = urdu;
+    showText('urdu-text', urdu, 'rtl');
     player.src = `data:${data.mime};base64,${data.audio}`;
     $('play-urdu-btn').disabled = false;
     $('audio-status').textContent = source === 'Gemini' ? 'Ready · Urdu by Gemini' : 'Ready · Urdu by the model (Gemini unavailable)';
@@ -318,6 +380,7 @@ $('urdu-audio-btn').onclick = async () => {
     $('audio-status').textContent = e.message && e.name === 'Error' ? e.message : 'Urdu audio failed. Please try again.';
   } finally {
     label.textContent = 'Generate Urdu Audio';
+    think(false);
     setBusy(false);
   }
 };
@@ -326,7 +389,7 @@ $('voice').onchange = () => {
   if (!urdu) return;
   const text = urdu;
   resetAudio();
-  $('urdu-text').textContent = text;
+  showText('urdu-text', text, 'rtl');
   $('audio-status').textContent = 'Voice changed. Generate the audio again.';
 };
 
