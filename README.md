@@ -4,6 +4,8 @@ Speak in Urdu, Punjabi, Pashto or Sindhi. Get English, a translation, and Urdu s
 
 - `public/`: the website
 - `api/urdu-audio.js`: server function. Gemini translates English to Urdu, then a text-to-speech voice reads it.
+- `api/punjabi-script.js`: server function. Gemini rewrites Punjabi from Gurmukhi into Shahmukhi (Urdu script).
+- `lib/gemini.js`: the Gemini call that both functions share.
 - The speech model runs separately in Google Colab (`app_only.ipynb`) and is connected through its Gradio link.
 
 ## Run on your computer

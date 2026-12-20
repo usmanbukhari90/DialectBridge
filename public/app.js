@@ -279,6 +279,16 @@ $('file').onchange = async (e) => {
 };
 
 /* ---------- Translate ---------- */
+// The model writes Punjabi in Gurmukhi. Returns it in Urdu script, or unchanged if that fails.
+async function toUrduScript(text) {
+  try {
+    const r = await fetch('/api/punjabi-script', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }), signal: AbortSignal.timeout(25000),
+    });
+    return (r.ok && (await r.json()).text) || text;
+  } catch { return text; }
+}
 async function translate() {
   if (busy || recorder) return false;
   if (!clip) { say('Tap the green circle and speak first.'); return false; }
@@ -288,17 +298,18 @@ async function translate() {
   $('translate-label').textContent = 'Translating...';
   think(true);
   // The Urdu font is large, so start loading it while the model works
-  if (target === 'Urdu') document.fonts.load('28px "Jameel Noori Nastaleeq"', 'ا').catch(() => {});
+  if (target === 'Urdu' || target === 'Punjabi') document.fonts.load('28px "Jameel Noori Nastaleeq"', 'ا').catch(() => {});
   say('Translating. The first one can take longer.');
   clearResults();
   try {
     // The notebook has no English option, so ask for Urdu and show the English text
     const [en, out, engine] = await askModel(clip, $('source').value, target === 'English' ? 'Urdu' : target);
     if (!out) { say(en || 'No speech was recognised. Please try again.'); return false; }
+    const shown = target === 'English' ? en : target === 'Punjabi' ? await toUrduScript(out) : out;
     english = en;
     if (target === 'English' || target === 'Urdu') urduFromModel = out;
     showText('english-output', en, 'ltr');
-    showText('target-output', target === 'English' ? en : out, target === 'English' || target === 'Punjabi' ? 'ltr' : 'rtl');
+    showText('target-output', shown, /[\u0600-\u06FF]/.test(shown) ? 'rtl' : 'ltr');
     $('engine').textContent = target === 'English' ? 'Speech to English by our fine-tuned model' : `Translated by ${engine}`;
     for (const id of ['engine', 'copy-english', 'copy-target']) $(id).hidden = false;
     showBadge('Model connected', 'on');
