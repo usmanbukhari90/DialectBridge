@@ -1,0 +1,9 @@
+{
+  "name": "dialect-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node --env-file-if-exists=.env dev.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "msedge-tts": "2.1.1" }
+}
