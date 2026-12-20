@@ -391,4 +391,41 @@
     </div>
   </div>
 
+  <!-- About Modal -->
+  <div id="stage-about-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-dark-surface-container-lowest/70 flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="stage-about-title">
+    <div class="w-full max-w-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+      <header class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="shrink-0 w-9 h-9 rounded-full bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary flex items-center justify-center">
+            <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">graphic_eq</span>
+          </div>
+          <h2 id="stage-about-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">About Dialect Bridge</h2>
+        </div>
+        <button id="stage-close-about" type="button" aria-label="Close about" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">
+          <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md">
+        <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+          Speak in Urdu, Punjabi, Pashto or Sindhi. Dialect Bridge turns your speech into English, then into the language you choose.
+        </p>
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Speech and Translation</p>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Speech becomes English with SeamlessM4T v2, which we fine-tuned. Google Translate then translates the English, with NLLB-200 as a backup.</p>
+        </div>
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Urdu Voice</p>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Gemini translates the English text into Urdu, and a text-to-speech voice reads it aloud.</p>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button id="stage-done-about" type="button" class="px-5 py-2.5 rounded-DEFAULT bg-light-on-surface text-light-surface dark:bg-dark-on-surface dark:text-dark-surface font-label text-label-lg">
+          <span>Got It</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
 </body></html>
