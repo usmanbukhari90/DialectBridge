@@ -104,5 +104,46 @@
       }
     };
   </script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes stagePulse {
+      0%, 100% { transform: scale(1); opacity: 0.4; }
+      50% { transform: scale(1.18); opacity: 0.1; }
+    }
+    @keyframes stagePulseInner {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.09); opacity: 0.22; }
+    }
+    @keyframes audioWave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .stage-listening .stage-ring-outer {
+      animation: stagePulse 1600ms ease-in-out infinite;
+    }
+    .stage-listening .stage-ring-inner {
+      animation: stagePulseInner 1600ms ease-in-out infinite 250ms;
+    }
+    .audio-playing .wave-bar {
+      animation: audioWave 700ms ease-in-out infinite;
+    }
+    .audio-playing .wave-bar:nth-child(2n) { animation-delay: 140ms; }
+    .audio-playing .wave-bar:nth-child(3n) { animation-delay: 280ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .stage-listening .stage-ring-outer,
+      .stage-listening .stage-ring-inner,
+      .audio-playing .wave-bar {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body></body></html>
