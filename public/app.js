@@ -257,3 +257,78 @@ async function translate() {
 $('translate-btn').onclick = translate;
 $('target').onchange = () => { $('target-badge').textContent = 'Translation · ' + $('target').value; };
 $('target').onchange();
+
+/* ---------- Urdu voice ---------- */
+const player = new Audio();
+function showPlaying(on) {
+  $('audio-bars').classList.toggle('audio-playing', on);
+  $('play-urdu-icon').textContent = on ? 'pause' : 'play_arrow';
+  $('play-urdu-btn').setAttribute('aria-label', on ? 'Pause Urdu audio' : 'Play Urdu audio');
+}
+player.onplay = () => showPlaying(true);
+player.onpause = player.onended = () => showPlaying(false);
+player.onloadedmetadata = () => { $('audio-time').textContent = clock(player.duration); };
+function resetAudio() {
+  player.pause();
+  player.removeAttribute('src');
+  $('play-urdu-btn').disabled = true;
+  $('urdu-text').textContent = '';
+  $('audio-time').textContent = '00:00';
+  $('audio-status').textContent = 'Translate something first';
+}
+$('play-urdu-btn').onclick = () => (player.paused ? player.play() : player.pause());
+
+async function requestAudio(body) {
+  const r = await fetch('/api/urdu-audio', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, voice: $('voice').value }), signal: AbortSignal.timeout(60000),
+  });
+  const data = await r.json().catch(() => ({ error: 'The Urdu voice service did not answer.' }));
+  return r.ok ? data : { error: data.error || 'The Urdu voice service did not answer.', step: data.step };
+}
+
+$('urdu-audio-btn').onclick = async () => {
+  if (busy || recorder) return;
+  if (!english && !(await translate())) return;
+  setBusy(true);
+  const en = english, label = $('urdu-audio-label');
+  label.textContent = 'Generating...';
+  player.pause();
+  $('audio-status').textContent = 'Generating Urdu audio...';
+  try {
+    // Reuse the Urdu text if only the voice changed
+    let source = 'Gemini';
+    let data = await requestAudio(urdu ? { urdu } : { english: en });
+    if (data.error && data.step === 'translate') {
+      // Gemini is unavailable: use the model's own Urdu translation instead
+      console.warn(data.error);
+      $('audio-status').textContent = 'Gemini unavailable, using the model\'s Urdu...';
+      urduFromModel ||= (await askModel(clip, $('source').value, 'Urdu'))[1];
+      source = 'model';
+      data = await requestAudio({ urdu: urduFromModel });
+    }
+    if (data.error) throw new Error(data.error);
+    urdu = data.urdu;
+    $('urdu-text').textContent = urdu;
+    player.src = `data:${data.mime};base64,${data.audio}`;
+    $('play-urdu-btn').disabled = false;
+    $('audio-status').textContent = source === 'Gemini' ? 'Ready · Urdu by Gemini' : 'Ready · Urdu by the model (Gemini unavailable)';
+    await player.play().catch(() => {});
+  } catch (e) {
+    $('audio-status').textContent = e.message && e.name === 'Error' ? e.message : 'Urdu audio failed. Please try again.';
+  } finally {
+    label.textContent = 'Generate Urdu Audio';
+    setBusy(false);
+  }
+};
+// A new voice needs new audio
+$('voice').onchange = () => {
+  if (!urdu) return;
+  const text = urdu;
+  resetAudio();
+  $('urdu-text').textContent = text;
+  $('audio-status').textContent = 'Voice changed. Generate the audio again.';
+};
+
+showMic();
+showConnection();
