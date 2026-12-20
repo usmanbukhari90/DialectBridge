@@ -359,14 +359,12 @@ $('urdu-audio-btn').onclick = async () => {
   $('audio-status').textContent = 'Generating Urdu audio...';
   try {
     // Reuse the Urdu text if only the voice changed
-    let source = 'Gemini';
     let data = await requestAudio(urdu ? { urdu } : { english: en });
     if (data.error && data.step === 'translate') {
       // Gemini is unavailable: use the model's own Urdu translation instead
       console.warn(data.error);
-      $('audio-status').textContent = 'Gemini unavailable, using the model\'s Urdu...';
+      $('audio-status').textContent = 'Using the model\'s Urdu...';
       urduFromModel ||= (await askModel(clip, $('source').value, 'Urdu'))[1];
-      source = 'model';
       data = await requestAudio({ urdu: urduFromModel });
     }
     if (data.error) throw new Error(data.error);
@@ -374,7 +372,7 @@ $('urdu-audio-btn').onclick = async () => {
     showText('urdu-text', urdu, 'rtl');
     player.src = `data:${data.mime};base64,${data.audio}`;
     $('play-urdu-btn').disabled = false;
-    $('audio-status').textContent = source === 'Gemini' ? 'Ready · Urdu by Gemini' : 'Ready · Urdu by the model (Gemini unavailable)';
+    $('audio-status').textContent = 'Ready · Urdu by Dialect Bridge';
     await player.play().catch(() => {});
   } catch (e) {
     $('audio-status').textContent = e.message && e.name === 'Error' ? e.message : 'Urdu audio failed. Please try again.';
