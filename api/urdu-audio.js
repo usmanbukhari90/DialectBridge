@@ -1,7 +1,8 @@
 // English text -> Urdu text (Gemini) -> Urdu speech. The Gemini key stays on the server.
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
-const TEXT_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+// The lite models answer in 1-3 seconds. The full Flash models can take longer than the time limit below.
+const TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const VOICES = { uzma: 'ur-PK-UzmaNeural', asad: 'ur-PK-AsadNeural' };
 const MAX_CHARS = 1500;
 
