@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23064E3B'/%3E%3Cpath d='M9 14v4M13 10v12M17 7v18M21 11v10M25 14v4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Dialect Bridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            light: {
+              'surface': '#FFFFFF',
+              'surface-container-lowest': '#FFFFFF',
+              'surface-container-low': '#F7F8FA',
+              'surface-container': '#EFF2F5',
+              'surface-container-high': '#E5E9EF',
+              'surface-container-highest': '#D1D5DB',
+              'on-surface': '#0A0A0B',
+              'on-surface-variant': '#4B5563',
+              'outline': '#6B7280',
+              'outline-variant': '#D1D5DB',
+              'primary': '#064E3B',
+              'on-primary': '#FFFFFF',
+              'primary-container': '#D1FAE5',
+              'on-primary-container': '#064E3B',
+              'secondary': '#1F2937',
+              'on-secondary': '#FFFFFF',
+              'secondary-container': '#F3F4F6',
+              'on-secondary-container': '#111827',
+              'tertiary': '#064E3B',
+              'on-tertiary': '#FFFFFF',
+              'tertiary-container': '#D1FAE5',
+              'on-tertiary-container': '#064E3B',
+              'background': '#FFFFFF',
+              'on-background': '#0A0A0B',
+            },
+            dark: {
+              'surface': '#000000',
+              'surface-container-lowest': '#000000',
+              'surface-container-low': '#0A0A0A',
+              'surface-container': '#141414',
+              'surface-container-high': '#262626',
+              'surface-container-highest': '#3F3F46',
+              'on-surface': '#FAFAFA',
+              'on-surface-variant': '#A1A1AA',
+              'outline': '#71717A',
+              'outline-variant': '#27272A',
+              'primary': '#10B981',
+              'on-primary': '#022C22',
+              'primary-container': '#064E3B',
+              'on-primary-container': '#D1FAE5',
+              'secondary': '#D4D4D8',
+              'on-secondary': '#09090B',
+              'secondary-container': '#27272A',
+              'on-secondary-container': '#FAFAFA',
+              'tertiary': '#065F46',
+              'on-tertiary': '#ECFDF5',
+              'tertiary-container': '#064E3B',
+              'on-tertiary-container': '#D1FAE5',
+              'background': '#000000',
+              'on-background': '#FAFAFA',
+            }
+          },
+          fontFamily: {
+            'headline': ['"Red Hat Display"', 'sans-serif'],
+            'body': ['Commissioner', 'sans-serif'],
+            'label': ['Commissioner', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['2.25rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em', fontWeight: '700' }],
+            'headline-md': ['1.5rem', { lineHeight: '2rem', letterSpacing: '-0.01em', fontWeight: '600' }],
+            'title-md': ['1.125rem', { lineHeight: '1.5rem', fontWeight: '600' }],
+            'body-lg': ['1.0625rem', { lineHeight: '1.625rem', fontWeight: '400' }],
+            'body-md': ['0.9375rem', { lineHeight: '1.375rem', fontWeight: '400' }],
+            'label-lg': ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0.02em', fontWeight: '500' }],
+            'label-md': ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.03em', fontWeight: '500' }],
+            'mono-md': ['0.875rem', { lineHeight: '1.25rem', fontWeight: '500' }],
+          },
+          spacing: {
+            'gutter-xs': '0.25rem',
+            'gutter-sm': '0.5rem',
+            'gutter-md': '1rem',
+            'gutter-lg': '1.5rem',
+            'gutter-xl': '2rem',
+            'gutter-2xl': '3rem',
+          },
+          borderRadius: {
+            'DEFAULT': '8px',
+            'sm': '6px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          transitionDuration: {
+            'state-change': '200ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'cubic-bezier(0.2, 0.0, 0, 1.0)',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body></body></html>
