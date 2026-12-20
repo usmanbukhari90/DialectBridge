@@ -167,11 +167,14 @@ async function toWav(blob) {
   return { wav: new Blob([v], { type: 'audio/wav' }), seconds };
 }
 
-let clip = null, recorder = null, starting = false, busy = false, english = '', urdu = '', urduFromModel = '';
+let clip = null, recorder = null, starting = false, busy = false, english = '';
+// Per language: the model's own translation, and the text that was last read aloud
+let fromModel = {}, spoken = {}, punjabiShown = '';
+const audioLanguage = () => $('audio-language').value;
 
 function setBusy(on) {
   busy = on;
-  for (const id of ['orb-btn', 'translate-btn', 'urdu-audio-btn', 'file', 'source', 'target']) $(id).disabled = on;
+  for (const id of ['orb-btn', 'translate-btn', 'audio-btn', 'file', 'source', 'target', 'audio-language', 'voice']) $(id).disabled = on;
 }
 
 function showText(id, text, dir) {
@@ -183,7 +186,9 @@ function showText(id, text, dir) {
   $(id).classList.toggle('nastaliq-full', dir === 'rtl' && extra);
 }
 function clearResults() {
-  english = urdu = urduFromModel = '';
+  english = punjabiShown = '';
+  fromModel = {};
+  spoken = {};
   showText('english-output', 'Your speech in English will appear here.', 'ltr');
   showText('target-output', 'The translation will appear here.', 'ltr');
   for (const id of ['engine', 'copy-english', 'copy-target']) $(id).hidden = true;
@@ -266,7 +271,7 @@ function showOrb(on) {
   $('orb-label').textContent = on ? 'Tap to Stop' : 'Tap to Speak';
   $('orb-btn').setAttribute('aria-label', on ? 'Stop recording' : 'Tap to speak');
   showWords(on ? LISTENING : null);
-  for (const id of ['translate-btn', 'urdu-audio-btn', 'file']) $(id).disabled = on;
+  for (const id of ['translate-btn', 'audio-btn', 'file']) $(id).disabled = on;
 }
 $('orb-btn').onclick = () => (recorder ? stopRecording() : startRecording());
 $('file').onchange = async (e) => {
@@ -303,18 +308,20 @@ async function translate() {
   clearResults();
   try {
     // The notebook has no English option, so ask for Urdu and show the English text
-    const [en, out, engine] = await askModel(clip, $('source').value, target === 'English' ? 'Urdu' : target);
+    const asked = target === 'English' ? 'Urdu' : target;
+    const [en, out, engine] = await askModel(clip, $('source').value, asked);
     if (!out) { say(en || 'No speech was recognised. Please try again.'); return false; }
     const shown = target === 'English' ? en : target === 'Punjabi' ? await toUrduScript(out) : out;
     english = en;
-    if (target === 'English' || target === 'Urdu') urduFromModel = out;
+    fromModel[asked] = out;
+    if (target === 'Punjabi') punjabiShown = shown;
     showText('english-output', en, 'ltr');
     showText('target-output', shown, /[\u0600-\u06FF]/.test(shown) ? 'rtl' : 'ltr');
     $('engine').textContent = target === 'English' ? 'Speech to English by our fine-tuned model' : `Translated by ${engine}`;
     for (const id of ['engine', 'copy-english', 'copy-target']) $(id).hidden = false;
     showBadge('Model connected', 'on');
-    $('audio-status').textContent = 'Ready to generate Urdu audio';
-    say('Done. You can now generate the Urdu audio.');
+    $('audio-status').textContent = `Ready to generate ${audioLanguage()} audio`;
+    say(`Done. You can now generate the ${audioLanguage()} audio.`);
     return true;
   } catch {
     say('The model did not answer. Check that Colab is running and the link in Settings is the newest one.');
@@ -330,12 +337,12 @@ $('translate-btn').onclick = translate;
 $('target').onchange = () => { $('target-badge').textContent = 'Translation · ' + $('target').value; };
 $('target').onchange();
 
-/* ---------- Urdu voice ---------- */
+/* ---------- Voice ---------- */
 const player = new Audio();
 function showPlaying(on) {
   $('audio-bars').classList.toggle('audio-playing', on);
-  $('play-urdu-icon').textContent = on ? 'pause' : 'play_arrow';
-  $('play-urdu-btn').setAttribute('aria-label', on ? 'Pause Urdu audio' : 'Play Urdu audio');
+  $('play-icon').textContent = on ? 'pause' : 'play_arrow';
+  $('play-btn').setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${audioLanguage()} audio`);
 }
 player.onplay = () => showPlaying(true);
 player.onpause = player.onended = () => showPlaying(false);
@@ -343,64 +350,88 @@ player.onloadedmetadata = () => { $('audio-time').textContent = clock(player.dur
 function resetAudio() {
   player.pause();
   player.removeAttribute('src');
-  $('play-urdu-btn').disabled = true;
-  $('urdu-text').textContent = '';
+  $('play-btn').disabled = true;
+  $('audio-text').textContent = '';
   $('audio-time').textContent = '00:00';
   $('audio-status').textContent = 'Translate something first';
 }
-$('play-urdu-btn').onclick = () => (player.paused ? player.play() : player.pause());
+$('play-btn').onclick = () => (player.paused ? player.play() : player.pause());
 
-async function requestAudio(body) {
-  const r = await fetch('/api/urdu-audio', {
+// Takes { english } or { text } and returns { text, mime, audio } or { error, step }
+async function requestAudio(lang, { english: en, text }) {
+  const voice = $('voice').value, failed = `The ${lang} voice service did not answer.`;
+  const [path, body] = lang === 'Urdu'
+    ? ['/api/urdu-audio', { english: en, urdu: text, voice: voice === 'male' ? 'asad' : 'uzma' }]
+    : lang === 'English' ? ['/api/urdu-audio', { english: en || text, language: lang, voice }]
+    : ['/api/dialect-audio', { english: en, text, language: lang, voice }];
+  const r = await fetch(path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...body, voice: $('voice').value }), signal: AbortSignal.timeout(60000),
+    body: JSON.stringify(body), signal: AbortSignal.timeout(60000),
   });
-  const data = await r.json().catch(() => ({ error: 'The Urdu voice service did not answer.' }));
-  return r.ok ? data : { error: data.error || 'The Urdu voice service did not answer.', step: data.step };
+  const data = await r.json().catch(() => ({ error: failed }));
+  return r.ok && !data.error ? { ...data, text: data.text || data.urdu } : { error: data.error || failed, step: data.step };
 }
 
-$('urdu-audio-btn').onclick = async () => {
+$('audio-btn').onclick = async () => {
   if (busy || recorder) return;
   if (!english && !(await translate())) return;
   setBusy(true);
-  const en = english, label = $('urdu-audio-label');
-  label.textContent = 'Generating...';
+  const lang = audioLanguage();
+  $('audio-label').textContent = 'Generating...';
   think(true);
-  player.pause();
-  $('audio-status').textContent = 'Generating Urdu audio...';
+  resetAudio();
+  $('audio-status').textContent = `Generating ${lang} audio...`;
   try {
-    // Reuse the Urdu text if only the voice changed
-    let data = await requestAudio(urdu ? { urdu } : { english: en });
+    // Reuse the text if only the voice changed, or if the model already translated into this language
+    const ready = spoken[lang] || (lang !== 'Urdu' && fromModel[lang]);
+    let data = await requestAudio(lang, ready ? { text: ready } : { english });
     if (data.error && data.step === 'translate') {
-      // Gemini is unavailable: use the model's own Urdu translation instead
+      // Gemini is unavailable: use the model's own translation instead
       console.warn(data.error);
-      $('audio-status').textContent = 'Using the model\'s Urdu...';
-      urduFromModel ||= (await askModel(clip, $('source').value, 'Urdu'))[1];
-      data = await requestAudio({ urdu: urduFromModel });
+      $('audio-status').textContent = `Using the model's ${lang}...`;
+      fromModel[lang] ||= (await askModel(clip, $('source').value, lang))[1];
+      data = await requestAudio(lang, { text: fromModel[lang] });
     }
     if (data.error) throw new Error(data.error);
-    urdu = data.urdu;
-    showText('urdu-text', urdu, 'rtl');
+    spoken[lang] = data.text;
+    // The voice reads Gurmukhi, but the screen shows Punjabi in Urdu script
+    if (lang === 'Punjabi') punjabiShown ||= await toUrduScript(data.text);
+    showText('audio-text', lang === 'Punjabi' ? punjabiShown : data.text, lang === 'English' ? 'ltr' : 'rtl');
     player.src = `data:${data.mime};base64,${data.audio}`;
-    $('play-urdu-btn').disabled = false;
-    $('audio-status').textContent = 'Ready · Urdu by Dialect Bridge';
+    $('play-btn').disabled = false;
+    $('audio-status').textContent = `Ready · ${lang} by Dialect Bridge`;
     await player.play().catch(() => {});
   } catch (e) {
-    $('audio-status').textContent = e.message && e.name === 'Error' ? e.message : 'Urdu audio failed. Please try again.';
+    $('audio-status').textContent = e.message && e.name === 'Error' ? e.message : `${lang} audio failed. Please try again.`;
   } finally {
-    label.textContent = 'Generate Urdu Audio';
     think(false);
     setBusy(false);
+    showLanguage();
   }
 };
-// A new voice needs new audio
-$('voice').onchange = () => {
-  if (!urdu) return;
-  const text = urdu;
+function showLanguage() {
+  const lang = audioLanguage();
+  $('audio-title').textContent = `Listen in ${lang}`;
+  $('audio-label').textContent = `Generate ${lang} Audio`;
+  const [female, male] = $('voice').options;
+  female.text = lang === 'Urdu' ? 'Uzma (female)' : 'Female';
+  male.text = lang === 'Urdu' ? 'Asad (male)' : 'Male';
+  showPlaying(!player.paused);
+}
+// A new language or voice needs new audio
+$('audio-language').onchange = () => {
   resetAudio();
-  showText('urdu-text', text, 'rtl');
+  showLanguage();
+  if (english) $('audio-status').textContent = `Ready to generate ${audioLanguage()} audio`;
+};
+$('voice').onchange = () => {
+  const text = $('audio-text').textContent;
+  if (!text) return;
+  resetAudio();
+  showText('audio-text', text, audioLanguage() === 'English' ? 'ltr' : 'rtl');
   $('audio-status').textContent = 'Voice changed. Generate the audio again.';
 };
+showLanguage();
 
 showMic();
 showConnection();

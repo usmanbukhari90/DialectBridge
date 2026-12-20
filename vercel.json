@@ -1,1 +1,1 @@
-{ "functions": { "api/urdu-audio.js": { "maxDuration": 60 }, "api/punjabi-script.js": { "maxDuration": 30 } } }
+{ "functions": { "api/urdu-audio.js": { "maxDuration": 60 }, "api/dialect-audio.js": { "maxDuration": 60 }, "api/punjabi-script.js": { "maxDuration": 30 } } }

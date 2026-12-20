@@ -146,7 +146,7 @@
       src: local('Jameel Noori Nastaleeq'), url(https://cdn.jsdelivr.net/npm/jameel-noori@1.1.2/fonts/jameel-noori-nastaleeq4.woff2) format('woff2'); }
     .nastaliq { font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important; font-size: 1.75rem !important; line-height: 1.9 !important; }
     .nastaliq-full { font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif !important; font-size: 1.4rem !important; line-height: 2.3 !important; }
-    #stage-urdu-text.nastaliq { font-size: 1.4rem !important; }
+    #stage-audio-text.nastaliq { font-size: 1.4rem !important; }
 
     /* The orb glows with your voice */
     #stage-orb-btn { box-shadow: 0 0 0 calc(var(--level, 0) * 44px) rgb(16 185 129 / 0.3); }
@@ -336,7 +336,7 @@
         </article>
       </section>
 
-      <!-- Urdu Audio Generator Bar -->
+      <!-- Audio Generator Bar -->
       <section data-rise class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-md">
@@ -344,31 +344,42 @@
               <span class="shrink-0 material-symbols-outlined text-[22px]" aria-hidden="true">record_voice_over</span>
             </div>
             <div>
-              <p class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Listen in Urdu</p>
+              <p id="stage-audio-title" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Listen in Urdu</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <label class="flex items-center gap-2">
-              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Voice</span>
-              <select id="stage-voice" class="pr-9 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-                <option value="uzma" selected>Uzma (female)</option>
-                <option value="asad">Asad (male)</option>
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Language</span>
+              <select id="stage-audio-language" class="pr-9 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option value="Urdu" selected>Urdu</option>
+                <option value="Punjabi">Punjabi</option>
+                <option value="Pashto">Pashto</option>
+                <option value="Sindhi">Sindhi</option>
+                <option value="English">English</option>
               </select>
             </label>
 
-            <button id="stage-urdu-audio-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-state-change ease-state-change">
+            <label class="flex items-center gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Voice</span>
+              <select id="stage-voice" class="pr-9 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option value="female" selected>Uzma (female)</option>
+                <option value="male">Asad (male)</option>
+              </select>
+            </label>
+
+            <button id="stage-audio-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-state-change ease-state-change">
               <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
-              <span id="stage-urdu-audio-label" class="font-label text-label-lg">Generate Urdu Audio</span>
+              <span id="stage-audio-label" class="font-label text-label-lg">Generate Urdu Audio</span>
             </button>
           </div>
         </div>
 
-        <!-- Generated Urdu Audio Playback Strip -->
+        <!-- Generated Audio Playback Strip -->
         <div id="stage-audio-player" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-md">
-            <button id="stage-play-urdu-btn" type="button" disabled aria-label="Play Urdu audio" class="shrink-0 w-9 h-9 rounded-full disabled:opacity-40 disabled:cursor-not-allowed bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
-              <span id="stage-play-urdu-icon" class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+            <button id="stage-play-btn" type="button" disabled aria-label="Play Urdu audio" class="shrink-0 w-9 h-9 rounded-full disabled:opacity-40 disabled:cursor-not-allowed bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+              <span id="stage-play-icon" class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
             </button>
 
             <div id="stage-audio-bars" class="flex items-center gap-1 h-6" aria-hidden="true">
@@ -386,7 +397,7 @@
           </div>
 
           <div class="flex items-center gap-gutter-md">
-            <p id="stage-urdu-text" dir="rtl" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface leading-relaxed"></p>
+            <p id="stage-audio-text" dir="rtl" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface leading-relaxed"></p>
             <span id="stage-audio-time" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">00:00</span>
           </div>
         </div>
@@ -472,8 +483,8 @@
           <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Speech becomes English with SeamlessM4T v2, fine-tuned on Urdu, Punjabi, Pashto and Sindhi. Google Translate then translates the English, with NLLB-200 as a backup.</p>
         </div>
         <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-          <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Urdu Voice</p>
-          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">The English text is translated into Urdu, and a text-to-speech voice reads it aloud.</p>
+          <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Voice</p>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Choose Urdu, Punjabi, Pashto, Sindhi or English, and a text-to-speech voice reads the translation aloud.</p>
         </div>
         </div>
         <section>

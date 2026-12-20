@@ -2,9 +2,10 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import urduAudio from './api/urdu-audio.js';
+import dialectAudio from './api/dialect-audio.js';
 import punjabiScript from './api/punjabi-script.js';
 
-const API = { '/api/urdu-audio': urduAudio, '/api/punjabi-script': punjabiScript };
+const API = { '/api/urdu-audio': urduAudio, '/api/dialect-audio': dialectAudio, '/api/punjabi-script': punjabiScript };
 
 const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/intro.js': ['intro.js', 'text/javascript'], '/gate-developers.png': ['gate-developers.png', 'image/png'] };
 const port = process.env.PORT || 3000;
