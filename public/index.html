@@ -239,6 +239,31 @@
           </div>
         </div>
       </section>
+
+      <!-- Below Section: Dual English & Translation Output -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- English Pivot -->
+        <article class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container dark:bg-dark-secondary-container dark:text-dark-on-secondary-container font-label text-label-md">English</span>
+            <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Spoken pivot</span>
+          </header>
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex-1">
+            <p id="stage-english-output" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface text-pretty">Your speech in English will appear here.</p>
+          </div>
+        </article>
+
+        <!-- Target Dialect Translation -->
+        <article class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-2">
+            <span id="stage-target-badge" class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container font-label text-label-md">Translation · Pashto</span>
+            <span class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Target language</span>
+          </header>
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex-1">
+            <p id="stage-target-output" dir="ltr" class="font-body text-body-lg text-light-on-surface dark:text-dark-on-surface leading-relaxed text-pretty">The translation will appear here.</p>
+          </div>
+        </article>
+      </section>
     </main>
   </div>
 </body></html>
