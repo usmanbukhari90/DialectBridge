@@ -1,6 +1,6 @@
 // English text -> Urdu text (Gemini) -> Urdu speech. The Gemini key stays on the server.
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-import { askGemini, sameSite, MAX_CHARS } from '../lib/gemini.js';
+import { askGemini, reasonOf, sameSite, MAX_CHARS } from '../lib/gemini.js';
 
 const VOICES = { uzma: 'ur-PK-UzmaNeural', asad: 'ur-PK-AsadNeural' };
 
@@ -50,7 +50,7 @@ export default async function handler(req, res) {
   if (!text) {
     try { text = await toUrdu(english); } catch (e) {
       console.error(e.message);
-      return res.status(502).json({ step: 'translate', error: 'Gemini could not translate the text.' });
+      return res.status(502).json({ step: 'translate', error: 'Gemini could not translate the text.', gemini: reasonOf(e) });
     }
   }
   try {
