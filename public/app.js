@@ -221,3 +221,39 @@ $('file').onchange = async (e) => {
   await useAudio(file, 'Loaded');
   setBusy(false);
 };
+
+/* ---------- Translate ---------- */
+async function translate() {
+  if (busy || recorder) return false;
+  if (!clip) { say('Tap the green circle and speak first.'); return false; }
+  if (!backend) { say('Connect the model in Settings first.'); openSettings(); return false; }
+  const target = $('target').value;
+  setBusy(true);
+  $('translate-label').textContent = 'Translating...';
+  say('Translating. The first one can take longer.');
+  clearResults();
+  try {
+    // The notebook has no English option, so ask for Urdu and show the English text
+    const [en, out, engine] = await askModel(clip, $('source').value, target === 'English' ? 'Urdu' : target);
+    if (!out) { say(en || 'No speech was recognised. Please try again.'); return false; }
+    english = en;
+    if (target === 'English' || target === 'Urdu') urduFromModel = out;
+    showText('english-output', en, 'ltr');
+    showText('target-output', target === 'English' ? en : out, target === 'English' || target === 'Punjabi' ? 'ltr' : 'rtl');
+    $('engine').textContent = target === 'English' ? 'Speech to English by our fine-tuned model' : `Translated by ${engine}`;
+    $('backend-badge').textContent = 'Model connected';
+    $('audio-status').textContent = 'Ready to generate Urdu audio';
+    say('Done. You can now generate the Urdu audio.');
+    return true;
+  } catch {
+    say('The model did not answer. Check that Colab is running and the link in Settings is the newest one.');
+    showConnection();
+    return false;
+  } finally {
+    $('translate-label').textContent = 'Translate Now';
+    setBusy(false);
+  }
+}
+$('translate-btn').onclick = translate;
+$('target').onchange = () => { $('target-badge').textContent = 'Translation · ' + $('target').value; };
+$('target').onchange();
