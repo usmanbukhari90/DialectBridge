@@ -175,5 +175,70 @@
         </button>
       </div>
     </header>
+
+    <!-- Top/Center Voice Command Stage -->
+    <main class="flex flex-col gap-gutter-lg flex-1">
+
+      <section class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col items-center gap-gutter-lg">
+        <!-- Top Status Strip -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 material-symbols-outlined text-[18px] text-light-tertiary dark:text-dark-primary" aria-hidden="true">mic</span>
+            <span id="stage-mic-name" class="font-body text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">System default microphone</span>
+          </div>
+          <span id="stage-timer" class="font-mono text-mono-md px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface tabular-nums">00:00 / 00:30</span>
+        </div>
+
+        <!-- Hero GPT-Style Voice Listening Circle (Dark Green Highlighter) -->
+        <div id="stage-orb-wrap" class="relative flex items-center justify-center w-48 h-48 my-gutter-sm">
+          <div class="stage-ring-outer absolute w-48 h-48 rounded-full bg-light-tertiary/15 dark:bg-dark-tertiary/25 pointer-events-none"></div>
+          <div class="stage-ring-inner absolute w-40 h-40 rounded-full bg-light-tertiary/25 dark:bg-dark-tertiary/35 pointer-events-none"></div>
+
+          <button id="stage-orb-btn" type="button" aria-pressed="false" aria-label="Tap to speak" class="relative z-10 w-32 h-32 rounded-full bg-light-tertiary text-light-on-tertiary dark:bg-dark-tertiary dark:text-dark-on-tertiary flex flex-col items-center justify-center gap-1 hover:opacity-95 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-light-tertiary/40 dark:focus-visible:ring-dark-tertiary/40">
+            <span id="stage-orb-icon" class="shrink-0 material-symbols-outlined text-[36px]" aria-hidden="true">mic</span>
+            <span id="stage-orb-label" class="font-label text-label-md">Tap to Speak</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <p id="stage-status" role="status" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center text-pretty">Tap the green circle to speak, then choose Translate Now.</p>
+          <label class="font-label text-label-md text-light-tertiary dark:text-dark-primary underline underline-offset-4 cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 rounded-sm">
+            or upload an audio file
+            <input id="stage-file" type="file" accept="audio/*" class="sr-only">
+          </label>
+        </div>
+
+        <!-- Inline Language + Translate Command Bar -->
+        <div class="w-full max-w-4xl rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+          <label class="md:col-span-4 flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">You are speaking</span>
+            <select id="stage-source" class="w-full rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+              <option value="Urdu" selected>Urdu</option>
+              <option value="Punjabi">Punjabi</option>
+              <option value="Pashto">Pashto</option>
+              <option value="Sindhi">Sindhi</option>
+            </select>
+          </label>
+
+          <label class="md:col-span-4 flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Translate to</span>
+            <select id="stage-target" class="w-full rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+              <option value="Pashto" selected>Pashto</option>
+              <option value="Punjabi">Punjabi</option>
+              <option value="Urdu">Urdu</option>
+              <option value="Sindhi">Sindhi</option>
+              <option value="English">English</option>
+            </select>
+          </label>
+
+          <div class="md:col-span-4">
+            <button id="stage-translate-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-light-on-surface text-light-surface dark:bg-dark-on-surface dark:text-dark-surface hover:opacity-90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-state-change ease-state-change">
+              <span class="shrink-0 material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+              <span id="stage-translate-label" class="font-label text-label-lg">Translate Now</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 </body></html>
