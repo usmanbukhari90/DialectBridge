@@ -1,0 +1,9 @@
+# data and trained weights stay out of git (too large; keep them in Drive)
+*.zip
+*.wav
+*.mp3
+*.safetensors
+adapter*/
+work/
+__pycache__/
+.ipynb_checkpoints/
