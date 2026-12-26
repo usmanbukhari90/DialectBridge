@@ -1,0 +1,15 @@
+# Model code for Dialect Bridge (tested on Google Colab, T4 GPU, Python 3.12)
+torch
+transformers==5.27.1
+peft==0.22.0
+protobuf==7.37.1
+sentencepiece==0.2.3
+safetensors
+sacrebleu
+sentence-transformers
+gradio
+librosa
+soundfile
+pandas
+numpy
+pytest
